@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+artifacts/
+.cache/
+.env
+.venv/
+pycache/
+*.pyc
+.streamlit/
+
+

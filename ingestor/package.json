@@ -1,0 +1,13 @@
+{
+  "name": "ingestor",
+  "private": true,
+  "dependencies": {
+    "mqtt": "^5.10.1",
+    "ethers": "^6.13.2",
+    "dotenv": "^16.4.5",
+    "typescript": "^5.4.0",
+    "ts-node": "^10.9.2"
+  }
+}
+
+

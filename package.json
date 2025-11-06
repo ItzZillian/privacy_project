@@ -1,0 +1,16 @@
+{
+  "name": "div",
+  "version": "1.0.0",
+  "description": "A complete local demo that ingests simulated IoT MQTT messages, records hashed readings on Chain A, and securely mirrors them onto Chain B. Includes a Streamlit dashboard with live metrics and an explorer.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "aedes": "^0.51.3"
+  }
+}
