@@ -4,25 +4,27 @@ import pandas as pd
 import time
 import os
 
+# First Streamlit call must be set_page_config
+st.set_page_config(page_title="Cross-Chain IoT", layout="wide")
+
 RPC_A = os.getenv("RPC_A", "http://127.0.0.1:8545")
 RPC_B = os.getenv("RPC_B", "http://127.0.0.1:8546")
-REGISTRY_ADDR = st.sidebar.text_input("Registry address", os.getenv("REGISTRY_ADDR",""))
+REGISTRY_ADDR = st.sidebar.text_input("Registry address", os.getenv("REGISTRY_ADDR", ""))
 
 ABI = [{
- "anonymous": False,
- "inputs": [
-  {"indexed": False, "internalType": "string", "name": "devId", "type": "string"},
-  {"indexed": False, "internalType": "bytes32","name": "payloadHash","type":"bytes32"},
-  {"indexed": False, "internalType": "uint256","name": "ts","type":"uint256"},
-  {"indexed": False, "internalType": "uint256","name": "nonce","type":"uint256"},
-  {"indexed": False, "internalType": "bytes32","name": "sourceTxHash","type":"bytes32"}
- ],
- "name": "ReadingRecorded",
- "type": "event"
+    "anonymous": False,
+    "inputs": [
+        {"indexed": False, "internalType": "string",  "name": "devId",       "type": "string"},
+        {"indexed": False, "internalType": "bytes32", "name": "payloadHash", "type": "bytes32"},
+        {"indexed": False, "internalType": "uint256","name": "ts",          "type": "uint256"},
+        {"indexed": False, "internalType": "uint256","name": "nonce",       "type": "uint256"},
+        {"indexed": False, "internalType": "bytes32", "name": "sourceTxHash","type": "bytes32"}
+    ],
+    "name": "ReadingRecorded",
+    "type": "event"
 }]
 
-st.set_page_config(page_title="Cross-Chain IoT", layout="wide")
-st.title("Cross-Chain IoT: Chain A ➜ Chain B Mirror")
+st.title("Cross-Chain IoT: Chain A -> Chain B Mirror")
 
 if not REGISTRY_ADDR:
     st.info("Paste Registry address in the sidebar to start.")
@@ -53,7 +55,7 @@ with tab_explorer:
 
 while True:
     latest = w3b.eth.block_number
-    logs = registry.events.ReadingRecorded().get_logs(fromBlock=start_block+1, toBlock=latest)
+    logs = registry.events.ReadingRecorded().get_logs(fromBlock=start_block + 1, toBlock=latest)
     start_block = latest
     for log in logs:
         args = log["args"]
@@ -71,8 +73,15 @@ while True:
         b_block = w3b.eth.get_block(log["blockNumber"])
         tB = int(b_block["timestamp"])
         latency = tB - tA
-        data.append({"devId": devId, "nonce": nonce, "payload": payloadHash[:10]+"…",
-                     "tA": tA, "tB": tB, "latency_s": latency, "sourceTx": sourceTx[:10]+"…"})
+        data.append({
+            "devId": devId,
+            "nonce": nonce,
+            "payload": payloadHash[:10] + "...",
+            "tA": tA,
+            "tB": tB,
+            "latency_s": latency,
+            "sourceTx": sourceTx[:10] + "...",
+        })
 
     df = pd.DataFrame(data[-500:])
     if not df.empty:
@@ -85,7 +94,7 @@ while True:
 
         with tab_metrics:
             lat_chart.add_rows(df[["latency_s"]].tail(30))
-            thr = pd.DataFrame({"throughput/min": [len(df.tail(60))/1.0]})
+            thr = pd.DataFrame({"throughput/min": [len(df.tail(60)) / 1.0]})
             thr_chart.add_rows(thr)
 
         with tab_explorer:
@@ -99,5 +108,4 @@ while True:
             result.dataframe(view, use_container_width=True)
 
     time.sleep(1)
-
 
