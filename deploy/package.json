@@ -2,6 +2,7 @@
   "name": "deploy",
   "private": true,
   "dependencies": {
+    "div": "file:..",
     "dotenv": "^16.4.5",
     "ethers": "^6.13.2",
     "fs-extra": "^11.2.0",
